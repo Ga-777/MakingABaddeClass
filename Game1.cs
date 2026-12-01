@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System;
 using System.Collections.Generic;
 
 namespace MakingABaddeClass
@@ -26,6 +27,14 @@ namespace MakingABaddeClass
         Texture2D titleBackground, houseBackground, endBackground;
 
         MouseState mouseState;
+
+        float animationSpeed;
+        float seconds;
+
+        Random random;
+
+        List<ghost> ghosts;
+       
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -40,10 +49,24 @@ namespace MakingABaddeClass
             _graphics.PreferredBackBufferWidth = 800;
             _graphics.PreferredBackBufferHeight = 500;
             _graphics.ApplyChanges();
+            random = new Random();
+            ghosts = new List<ghost>();
 
             base.Initialize();
+            for (int i = 0; i < 20; i++)
+            {
+                int x = random.Next(800);
+                int y = random.Next(600);
 
-            ghost1 = new ghost(ghostTextures, new Rectangle(150, 250, 40, 40), SpriteEffects.None); 
+                Rectangle ghost = new Rectangle(x, y, 40, 40);
+
+                ghosts.Add(new ghost(ghostTextures, new Rectangle(x, y, 40, 40), SpriteEffects.None, animationSpeed, seconds));
+
+
+                
+                
+            }
+            //ghost1 = new ghost(ghostTextures, new Rectangle(x, y, 40, 40), SpriteEffects.None, animationSpeed, seconds);
         }
 
         protected override void LoadContent()
@@ -57,7 +80,16 @@ namespace MakingABaddeClass
             // Initialize the List<Texture2D> and add the texture
             ghostTextures = new List<Texture2D>
                 {
-                    Content.Load<Texture2D>("boo/boo-move-1")
+                    Content.Load<Texture2D>("boo/boo-stopped"),
+                    Content.Load<Texture2D>("boo/boo-move-1"),
+                    Content.Load<Texture2D>("boo/boo-move-2"),
+                    Content.Load<Texture2D>("boo/boo-move-3"),
+                    Content.Load<Texture2D>("boo/boo-move-4"),
+                    Content.Load<Texture2D>("boo/boo-move-5"),
+                    Content.Load<Texture2D>("boo/boo-move-6"),
+                    Content.Load<Texture2D>("boo/boo-move-7"),
+                    Content.Load<Texture2D>("boo/boo-move-8")
+                    
                 };
         }
 
@@ -67,14 +99,26 @@ namespace MakingABaddeClass
                 Exit();
 
             mouseState = Mouse.GetState();
-            ghost1.Update(mouseState);
-            if (Keyboard.GetState().IsKeyDown(Keys.Enter))
+            ghost1.Update(gameTime,mouseState);
+            if (screen == Screen.Title)
             {
-                screen = Screen.House;
+                if (Keyboard.GetState().IsKeyDown(Keys.Enter))
+                {
+                    screen = Screen.House;
+                }
             }
-            // TODO: Add your update logic here
+            else if (screen == Screen.House)
+            {
+                ghost1.Update(gameTime, mouseState);
+                if (ghost1.Rect.Contains(mouseState.Position))
+                {
+                    screen = Screen.End;
+                }
+            }
+            
+                // TODO: Add your update logic here
 
-            base.Update(gameTime);
+                base.Update(gameTime);
         }
 
         protected override void Draw(GameTime gameTime)
@@ -86,10 +130,16 @@ namespace MakingABaddeClass
             {
                 _spriteBatch.Draw(titleBackground, window, Color.White);
             }
-            if (screen == Screen.House)
+            else if (screen == Screen.House)
             {
                 _spriteBatch.Draw(houseBackground, window, Color.White);
+
                 ghost1.draw(_spriteBatch);
+                
+            }
+            else
+            {
+                _spriteBatch.Draw(endBackground, window, Color.White);
             }
             _spriteBatch.End();
 
