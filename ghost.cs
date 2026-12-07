@@ -43,14 +43,27 @@ namespace MakingABaddeClass
             {
                 _direction = SpriteEffects.FlipHorizontally;
                 _speed.X = -1;
-            }
+				
+			}
             else if (mouseState.X > _location.X)
             {
                 _direction = SpriteEffects.None;
                 _speed.X = 1;
-            }
+                
+			}
 
-            if (mouseState.LeftButton == ButtonState.Released)
+            if (mouseState.Y < _location.Y)
+			{
+				_speed.Y = -1;
+			}
+			else if (mouseState.Y > _location.Y)
+			{
+				_speed.Y = 1;
+			}
+
+
+
+			if (mouseState.LeftButton == ButtonState.Released)
             {
                 _speed = Vector2.Zero;
                 _index = 0;

@@ -34,8 +34,15 @@ namespace MakingABaddeClass
         Random random;
 
         List<ghost> ghosts;
-       
-        public Game1()
+
+        Rectangle marioRect;
+
+		Texture2D marioTexture;
+
+
+
+
+		public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
@@ -58,15 +65,14 @@ namespace MakingABaddeClass
                 int x = random.Next(800);
                 int y = random.Next(600);
 
-                Rectangle ghost = new Rectangle(x, y, 40, 40);
+                Rectangle ghostrect = new Rectangle(x, y, 40, 40);
 
-                ghosts.Add(new ghost(ghostTextures, new Rectangle(x, y, 40, 40), SpriteEffects.None, animationSpeed, seconds));
-
+                ghosts.Add(new ghost(ghostTextures, ghostrect, SpriteEffects.None, animationSpeed, seconds));
 
                 
                 
             }
-            //ghost1 = new ghost(ghostTextures, new Rectangle(x, y, 40, 40), SpriteEffects.None, animationSpeed, seconds);
+            ghost1 = (new ghost(ghostTextures, new Rectangle(100, 100, 40, 40), SpriteEffects.None, animationSpeed, seconds));
         }
 
         protected override void LoadContent()
@@ -91,16 +97,18 @@ namespace MakingABaddeClass
                     Content.Load<Texture2D>("boo/boo-move-8")
                     
                 };
-        }
+			marioTexture = Content.Load<Texture2D>("mario/mario");
+		}
 
         protected override void Update(GameTime gameTime)
         {
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
-
-            mouseState = Mouse.GetState();
-            ghost1.Update(gameTime,mouseState);
-            if (screen == Screen.Title)
+			
+			mouseState = Mouse.GetState();
+			ghost1.Update(gameTime, mouseState);
+			marioRect = new Rectangle(mouseState.X, mouseState.Y, marioTexture.Width, marioTexture.Height);
+			if (screen == Screen.Title)
             {
                 if (Keyboard.GetState().IsKeyDown(Keys.Enter))
                 {
@@ -114,11 +122,35 @@ namespace MakingABaddeClass
                 {
                     screen = Screen.End;
                 }
-            }
+				foreach (ghost g in ghosts)
+				{
+					g.Update(gameTime, mouseState);
+					if (g.Rect.Contains(mouseState.Position))
+					{
+						screen = Screen.End;
+					}
+				}
+			}
             
-                // TODO: Add your update logic here
 
-                base.Update(gameTime);
+            if (screen == Screen.End)
+			{
+				IsMouseVisible = true;
+				if (Keyboard.GetState().IsKeyDown(Keys.Enter))
+				{
+					screen = Screen.Title;
+				}
+			}
+			else
+			{
+				IsMouseVisible = false;
+			}
+
+
+
+			// TODO: Add your update logic here
+
+			base.Update(gameTime);
         }
 
         protected override void Draw(GameTime gameTime)
@@ -129,14 +161,21 @@ namespace MakingABaddeClass
             if (screen == Screen.Title)
             {
                 _spriteBatch.Draw(titleBackground, window, Color.White);
-            }
+				_spriteBatch.Draw(marioTexture, marioRect, Color.White);
+			}
             else if (screen == Screen.House)
             {
                 _spriteBatch.Draw(houseBackground, window, Color.White);
 
-                ghost1.draw(_spriteBatch);
-                
-            }
+                _spriteBatch.Draw(marioTexture, marioRect, Color.White);
+
+				ghost1.draw(_spriteBatch);
+				foreach (ghost g in ghosts)
+				{
+					g.draw(_spriteBatch);
+				}
+
+			}
             else
             {
                 _spriteBatch.Draw(endBackground, window, Color.White);
