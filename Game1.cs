@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
-
+//By Gavin.A
 namespace MakingABaddeClass
 {
     enum Screen
@@ -42,6 +42,12 @@ namespace MakingABaddeClass
 
         SoundEffectInstance houseMusic;
 
+        bool isBooVisible = true;
+
+
+      
+
+
 
 		public Game1()
         {
@@ -66,14 +72,20 @@ namespace MakingABaddeClass
                 int x = random.Next(800);
                 int y = random.Next(600);
 
-                Rectangle ghostrect = new Rectangle(x, y, 40, 40);
-
-                ghosts.Add(new ghost(ghostTextures, ghostrect, SpriteEffects.None, animationSpeed, seconds));
-
+                int randomSize = random.Next(20, 60); 
+                int randomSpeed = random.Next(1, 5);
                 
-                
-            }
-            ghost1 = (new ghost(ghostTextures, new Rectangle(100, 100, 40, 40), SpriteEffects.None, animationSpeed, seconds));
+
+
+
+					Rectangle ghostrect = new Rectangle(x, y, randomSize, randomSize);
+
+                ghosts.Add(new ghost(ghostTextures, ghostrect, SpriteEffects.None, animationSpeed, seconds, randomSpeed));
+				ghost1 = (new ghost(ghostTextures, new Rectangle(100, 100, 40, 40), SpriteEffects.None, animationSpeed, seconds, randomSpeed));
+
+
+			}
+            
         }
 
         protected override void LoadContent()

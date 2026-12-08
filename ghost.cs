@@ -22,12 +22,16 @@ namespace MakingABaddeClass
         private float _animationSpeed;
         private float _seconds;
 
-        public Rectangle Rect
+        private int _randomSpeed;
+
+        private float _opacity;
+
+		public Rectangle Rect
         {
             get { return _location; }
         }
 
-        public ghost(List<Texture2D> textures, Rectangle location, SpriteEffects direction, float animationSpeed, float seconds)
+        public ghost(List<Texture2D> textures, Rectangle location, SpriteEffects direction, float animationSpeed, float seconds, int randomSpeed)
         {
             _textures = textures;
             _index = 0;
@@ -36,7 +40,10 @@ namespace MakingABaddeClass
             _direction = SpriteEffects.None;
             _animationSpeed = 0.2f;
             _seconds = 0;
-        }
+            _randomSpeed = randomSpeed;
+			_opacity = 1f; // Default opacity to 1
+
+		}
         public void Update(GameTime gametime,MouseState mouseState)
         {
 			
@@ -45,23 +52,23 @@ namespace MakingABaddeClass
 			if (mouseState.X < _location.X)
             {
                 _direction = SpriteEffects.FlipHorizontally;
-                _speed.X = -1;
+                _speed.X = -_randomSpeed;
 				
 			}
             else if (mouseState.X > _location.X)
             {
                 _direction = SpriteEffects.None;
-                _speed.X = 1;
+                _speed.X = _randomSpeed;
                 
 			}
 
             if (mouseState.Y < _location.Y)
 			{
-				_speed.Y = -1;
+				_speed.Y = -_randomSpeed;
 			}
 			else if (mouseState.Y > _location.Y)
 			{
-				_speed.Y = 1;
+				_speed.Y = _randomSpeed;
 			}
 
 
@@ -71,11 +78,13 @@ namespace MakingABaddeClass
                 _speed = Vector2.Zero;
                 _index = 0;
                 _seconds = 0f;
+                _opacity = 0.3f;
 
             }
             else if (_speed != Vector2.Zero)
             {
-                _seconds += (float)gametime.ElapsedGameTime.TotalSeconds;
+				_opacity = 1f;
+				_seconds += (float)gametime.ElapsedGameTime.TotalSeconds;
                 if (_seconds > _animationSpeed)
                 {
                     _seconds = 0f;
@@ -106,7 +115,7 @@ namespace MakingABaddeClass
                 _textures[_index],
                 _location,
                 null,
-                Color.White,
+                Color.White * _opacity,
                 0f,
                 Vector2.Zero, 
                 _direction,
