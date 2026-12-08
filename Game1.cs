@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
@@ -39,7 +40,7 @@ namespace MakingABaddeClass
 
 		Texture2D marioTexture;
 
-
+        SoundEffectInstance houseMusic;
 
 
 		public Game1()
@@ -83,8 +84,10 @@ namespace MakingABaddeClass
             houseBackground = Content.Load<Texture2D>("background/haunted-background");
             endBackground = Content.Load<Texture2D>("background/haunted-end-screen");
 
-            // Initialize the List<Texture2D> and add the texture
-            ghostTextures = new List<Texture2D>
+			houseMusic = Content.Load<SoundEffect>("music/28. Haunted House").CreateInstance();
+
+			// Initialize the List<Texture2D> and add the texture
+			ghostTextures = new List<Texture2D>
                 {
                     Content.Load<Texture2D>("boo/boo-stopped"),
                     Content.Load<Texture2D>("boo/boo-move-1"),
@@ -145,7 +148,20 @@ namespace MakingABaddeClass
 			{
 				IsMouseVisible = false;
 			}
-
+            if (screen == Screen.House)
+			{
+				if (houseMusic.State != SoundState.Playing)
+				{
+					houseMusic.Play();
+				}
+			}
+			else
+			{
+				if (houseMusic.State == SoundState.Playing)
+				{
+					houseMusic.Stop();
+				}
+			}
 
 
 			// TODO: Add your update logic here

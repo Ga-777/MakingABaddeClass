@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
@@ -38,8 +39,10 @@ namespace MakingABaddeClass
         }
         public void Update(GameTime gametime,MouseState mouseState)
         {
-            
-            if (mouseState.X < _location.X)
+			
+
+
+			if (mouseState.X < _location.X)
             {
                 _direction = SpriteEffects.FlipHorizontally;
                 _speed.X = -1;
